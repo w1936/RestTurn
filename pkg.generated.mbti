@@ -6,6 +6,8 @@ import {
 }
 
 // Values
+pub fn audit(Score, Array[Int32]) -> Result[Plan, String]
+
 pub fn plan(Score) -> Result[Plan, String]
 
 pub fn solve(String) -> String
