@@ -12,13 +12,15 @@
 <div class="grid"><section class="panel form"><div class="line"><h2>乐谱设置</h2><button class="compact" id="hard">试试连续演奏</button></div>
 <label>阅读方式<select id="mode"><option value="single">单页 · 每页都要翻</option><option value="right">双页 · 第一页在右</option><option value="left">双页 · 第一页在左</option></select></label>
 <div class="pair"><label>每页容量<input type="number" min="1" max="64" id="cap" required></label><label>翻页用时（秒）<input type="number" min="0.001" max="60" step="0.001" id="time" required></label></div>
+<div class="pair"><label>参考速度 BPM<input type="number" min="1" max="1000" required id="bpm"></label><label>原谱每页末行<input type="text" id="ends" placeholder="如 4,8,10"></label></div>
 <label>每行填写高度、休止秒数和可选标记<textarea aria-label="乐谱行数据" spellcheck="false" id="lines"></textarea></label>
 <p>用空格分隔。<b>1 2.2</b> 表示占 1 格，结束后可休止 2.2 秒。第三列填 <b>+</b> 与下行同页，填 <b>!</b> 强制分页。每行高度可不同。</p>
 </section>
 <aside aria-live="polite"><div id="err" hidden></div>
 <div id="stats" class="stats"><div><small>总页数</small><b id="num">—</b></div><div><small>实际翻页</small><b id="turns">—</b></div><div class="rushed"><small>来不及翻页</small><b id="risk">—</b></div></div>
 <section class="panel" id="result"><div class="line"><h2>分页预览</h2><span class="legend" id="legend"></span></div><div class="pages" id="sheets"></div><p class="note" id="note"></p></section>
-<div class="help"><b>怎么读这个结果？</b><p>双页摊开时，从左页读到右页无需动手。系统先减少来不及翻页的次数，然后减少总缺口，再考虑页数和留白。预览中的五线谱只标记位置。</p></div>
+<div class="panel" id="comparison"><h2>排练对照</h2><p id="before"></p><p id="speed"></p></div>
+<div class="help"><b>怎么读这个结果？</b><p>双页从左读到右无需翻纸。原谱末行可留空，也可按页填入行号，最后一项须为总行数。速度估算假设休止时间与速度成反比，翻页用时固定。图中五线谱只标记位置。</p></div>
 </aside></div><footer><span>RestTurn 0.1 · MoonBit 本地计算</span><span>不上传乐谱，关闭后不保留输入</span></footer></main>
 <script type="module">
 import {solve} from '@@MODULE@@'
@@ -29,12 +31,15 @@ function reset(hard=false){
   el('cap').value=initial.capacity
   el('mode').value=initial.mode
   el('time').value=initial.turn_ms/1000
+  el('ends').value='4,8,10'
+  el('bpm').value='90'
   el('lines').value=initial.systems.map(s=>s.height+' '+(hard?0.2:s.rest_ms/1000)).join(String.fromCharCode(10))
   render()
 }
 function error(text){
   el('err').textContent=text
   el('err').hidden=false
+  el('comparison').hidden=true
   el('stats').hidden=el('result').hidden=el('print').disabled=true
 }
 function render(){
@@ -48,9 +53,17 @@ function render(){
     if(![2,3].includes(a.length)||!Number.isInteger(height)||height<1||height>capacity||!Number.isFinite(ms)||ms<0||ms>60000||Math.abs(ms-Math.round(ms))>0.000001||a.length===3&&!['!','+'].includes(a[2]))return error('第 '+(i+1)+' 行有误。高度为 1 至 '+capacity+' 的整数，休止为 0 至 60 秒，最多三位小数。可选标记仅支持 + 或 !。')
     systems.push({height,rest_ms:Math.round(ms),rule:a[2]==='!'?1:a[2]==='+'?-1:0})
   }
-  const plan=JSON.parse(solve(JSON.stringify({mode,capacity,turn_ms,systems})))
+  if(!el('bpm').validity.valid)return error('参考速度须为 1 至 1000 的整数。')
+  const input={mode,capacity,turn_ms,systems,reference_bpm:el('bpm').valueAsNumber}
+  const plan=JSON.parse(solve(JSON.stringify(input)))
   if(plan.error){const ix=plan.error.match(/system (\d+)/);return error(ix?'到第 '+ix[1]+' 行时，要求同页的乐谱已超出容量。请去掉部分 + 标记或增大容量。':'最后一行不能与下一行合并，请检查 + 标记。')}
   el('err').hidden=true
+  el('comparison').hidden=false
+  const ends=el('ends').value.trim()
+  const fixed=ends?JSON.parse(solve(JSON.stringify({...input,ends:ends.split(/[,，\s]+/).map(Number)}))):null
+  el('before').textContent=!fixed?'填入原谱每页最后一行的行号，即可比较。':fixed.error?'原谱分界不符合当前容量、标记或行数。上方仍展示推荐方案。':'原谱 '+fixed.cost.pages+' 页，'+fixed.cost.rushed+' 处来不及，合计差 '+seconds(fixed.cost.short_ms)+'。推荐方案 '+plan.cost.pages+' 页，合计差 '+seconds(plan.cost.short_ms)+'。'
+  const tempo=plan.tempo
+  el('speed').textContent=!tempo.limiting_ends.length?'无需翻纸，速度不受翻页限制。':'推荐方案受第 '+tempo.limiting_ends.join('、')+' 行限制。'+(tempo.max_bpm?'按休止时间估算，最高可到 '+tempo.max_bpm+' BPM。':'降速也难以留出足够时间，建议找人协助翻页。')
   el('stats').hidden=el('result').hidden=el('print').disabled=false
   el('num').textContent=plan.pages.length
   el('turns').textContent=plan.pages.filter(p=>p.turn).length
