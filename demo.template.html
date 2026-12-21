@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RestTurn · 乐谱翻页规划器</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f4ef;color:#222f34;font:14px/1.55 'Segoe UI','Microsoft YaHei',sans-serif;font-variant-numeric:tabular-nums}main{width:min(1140px,94%);margin:auto}header,.line,footer,.tools{display:flex;align-items:center;justify-content:space-between;gap:10px}header{padding:19px 0;border-bottom:1px solid #d5d7d2}.brand{display:flex;gap:11px;align-items:center;font: bold 25px Georgia,serif;letter-spacing:-.7px}.brand small{font:13px 'Microsoft YaHei',sans-serif;letter-spacing:1px;padding:4px 0 4px 12px;border-left:1px solid #b2bcb8}button,input,select,textarea{font:inherit;color:inherit;background:white;border:1px solid #d1d9d5;border-radius:7px;padding:8px 12px}button,select{cursor:pointer}button:hover{border-color:#18725d}button:disabled{opacity:.45;cursor:default}button.primary{background:#164c40;color:white;border-color:#164c40}button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #dcac6d;outline-offset:2px}h1,h2,p{margin:0}h1{font-size:26px;letter-spacing:.03em;margin:22px 0 5px}h2{font-size:17px}p,small,footer{color:#596d6c}small,footer{font-size:12px}.grid{display:grid;grid-template-columns:314px minmax(0,1fr);align-items:start;gap:19px;margin:20px 0}.panel{background:#fff;border:1px solid #dedfd8;border-radius:14px;padding:20px}.form{display:grid;gap:13px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}label{font-size:13px;display:grid;gap:6px}input,select,textarea{width:100%;min-width:0}input,select{padding:7px 9px}textarea{font:14px/1.55 Consolas,monospace;white-space:pre;resize:vertical;tab-size:4;background:#fbfbf8;min-height:118px;height:238px}.form p{font-size:12px}.form p b{color:#154a40}aside{display:grid;gap:14px}.stats{background:#133e36;color:white;border-radius:13px;display:grid;grid-template-columns:repeat(3,1fr);padding:18px 0}.stats div{padding:0 19px;border-left:1px solid #477067}.stats div:first-child{border:0}.stats b{display:block;font:32px/1.3 Georgia,serif}.stats small{color:#c7ddd3}.stats .rushed b{color:#d5ef9b}.stats .alert b{color:#ffc99c}.pages{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(178px,100%),1fr));gap:13px;margin:18px 0 9px}.sheet{position:relative;border:1px solid #dadcd3;background:#fdfcf9;border-radius:5px;box-shadow:0 3px 3px #27393008;padding:14px;display:flex;flex-direction:column;justify-content:space-between;gap:14px}.sheet strong{font-weight:600;font-size:14px}.rule{height:1px;background:#d9ddd7;margin:12px 0 8px}.staff{display:flex;align-items:center;gap:10px;font:12px Consolas,monospace;color:#526961;min-height:28px}.staff i{flex:1;height:17px;background:repeating-linear-gradient(to bottom,#b8c1ba 0,#b8c1ba 1px,transparent 1px,transparent 4px)}.staff em{color:#2f5148;font-style:normal;text-align:right}.staff:last-child{font-weight:bold}.turn{background:#e5f2e4;color:#236042;font-weight:600;font-size:12px;border-radius:6px;padding:9px;line-height:1.65}.idle{background:#f0efea;color:#626963}.late{background:#ffead8;color:#954119}.note{margin:15px 0 0;border-top:1px solid #e1e5e0;padding-top:13px;font-size:13px}.note b{color:#1c594d}#err{font-size:14px;color:#913e15;background:#fff1e3;border-radius:12px;padding:20px}footer{padding-bottom:22px;flex-wrap:wrap}.compact{padding:4px 9px;font-size:12px}.help{padding:15px 19px;border:1px dashed #ccd4cd;border-radius:12px;font-size:13px}.help p{margin-top:3px}.legend{font-size:12px;color:#637874}.tools{gap:7px;flex-wrap:wrap} [hidden]{display:none!important}
+@media(max-width:820px){.grid{grid-template-columns:1fr}.form{gap:10px}textarea{height:122px}.brand small{display:none}.panel{padding:15px}h1{font-size:22px}.stats div{padding:0 13px}.stats b{font-size:26px}.line{flex-wrap:wrap}.tools button{font-size:12px;padding:7px}.pages{grid-template-columns:repeat(auto-fit,minmax(min(145px,100%),1fr))}.sheet{padding:11px}.staff{gap:6px}.brand{font-size:21px}main{width:92%}}@media print{body{background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}.grid{display:block}.tools,.form,.help,button,footer{display:none}.sheet{break-inside:avoid}.pages{grid-template-columns:repeat(3,1fr)}.panel{border:0;padding:10px 0}main{width:100%}}
+</style>
+<main>
+<header><div class="brand"><svg viewBox="0 0 38 38" width="34" height="34" aria-hidden="true"><rect width="38" height="38" rx="9" fill="#184d42"/><path d="M9 9h20M9 14h20M9 19h20M9 24h20M9 29h20" stroke="#a1cbbb"/><path d="M23 8v17" stroke="#edffbd" stroke-width="2.5"/><ellipse cx="19" cy="25" rx="5.4" ry="3.8" fill="#edffbd" transform="rotate(-22 19 25)"/></svg>RestTurn <small>乐谱翻页规划器</small></div><div class="tools"><button id="reset">恢复示例</button><button id="print" class="primary">打印方案</button></div></header>
+<h1>休止够长，才来得及翻页</h1><p>输入每行乐谱结束时能腾出手的时间。调整翻页用时，查看哪些位置还需要帮忙。</p>
+<div class="grid"><section class="panel form"><div class="line"><h2>乐谱设置</h2><button class="compact" id="hard">试试连续演奏</button></div>
+<label>阅读方式<select id="mode"><option value="single">单页 · 每页都要翻</option><option value="right">双页 · 第一页在右</option><option value="left">双页 · 第一页在左</option></select></label>
+<div class="pair"><label>每页容量<input type="number" min="1" max="64" id="cap" required></label><label>翻页用时（秒）<input type="number" min="0.001" max="60" step="0.001" id="time" required></label></div>
+<label>每行填写高度、休止秒数和可选标记<textarea aria-label="乐谱行数据" spellcheck="false" id="lines"></textarea></label>
+<p>用空格分隔。<b>1 2.2</b> 表示占 1 格，结束后可休止 2.2 秒。第三列填 <b>+</b> 与下行同页，填 <b>!</b> 强制分页。每行高度可不同。</p>
+</section>
+<aside aria-live="polite"><div id="err" hidden></div>
+<div id="stats" class="stats"><div><small>总页数</small><b id="num">—</b></div><div><small>实际翻页</small><b id="turns">—</b></div><div class="rushed"><small>来不及翻页</small><b id="risk">—</b></div></div>
+<section class="panel" id="result"><div class="line"><h2>分页预览</h2><span class="legend" id="legend"></span></div><div class="pages" id="sheets"></div><p class="note" id="note"></p></section>
+<div class="help"><b>怎么读这个结果？</b><p>双页摊开时，从左页读到右页无需动手。系统先减少来不及翻页的次数，然后减少总缺口，再考虑页数和留白。预览中的五线谱只标记位置。</p></div>
+</aside></div><footer><span>RestTurn 0.1 · MoonBit 本地计算</span><span>不上传乐谱，关闭后不保留输入</span></footer></main>
+<script type="module">
+import {solve} from '@@MODULE@@'
+const initial=@@EXAMPLE@@
+const el=id=>document.getElementById(id)
+const seconds=ms=>Number((ms/1000).toFixed(3))+' 秒'
+function reset(hard=false){
+  el('cap').value=initial.capacity
+  el('mode').value=initial.mode
+  el('time').value=initial.turn_ms/1000
+  el('lines').value=initial.systems.map(s=>s.height+' '+(hard?0.2:s.rest_ms/1000)).join(String.fromCharCode(10))
+  render()
+}
+function error(text){
+  el('err').textContent=text
+  el('err').hidden=false
+  el('stats').hidden=el('result').hidden=el('print').disabled=true
+}
+function render(){
+  const mode=el('mode').value, capacity=el('cap').valueAsNumber, turn_ms=Math.round(el('time').valueAsNumber*1000)
+  if(!el('cap').validity.valid||!el('time').validity.valid)return error('容量须为 1 至 64 的整数，翻页用时为 0.001 至 60 秒。')
+  const rows=el('lines').value.trim().split(/\n/).filter(v=>v.trim())
+  if(!rows.length||rows.length>2048)return error('请输入 1 至 2048 行数据。')
+  const systems=[]
+  for(const [i,row] of rows.entries()){
+    const a=row.trim().split(/\s+/), height=Number(a[0]), ms=Number(a[1])*1000
+    if(![2,3].includes(a.length)||!Number.isInteger(height)||height<1||height>capacity||!Number.isFinite(ms)||ms<0||ms>60000||Math.abs(ms-Math.round(ms))>0.000001||a.length===3&&!['!','+'].includes(a[2]))return error('第 '+(i+1)+' 行有误。高度为 1 至 '+capacity+' 的整数，休止为 0 至 60 秒，最多三位小数。可选标记仅支持 + 或 !。')
+    systems.push({height,rest_ms:Math.round(ms),rule:a[2]==='!'?1:a[2]==='+'?-1:0})
+  }
+  const plan=JSON.parse(solve(JSON.stringify({mode,capacity,turn_ms,systems})))
+  if(plan.error){const ix=plan.error.match(/system (\d+)/);return error(ix?'到第 '+ix[1]+' 行时，要求同页的乐谱已超出容量。请去掉部分 + 标记或增大容量。':'最后一行不能与下一行合并，请检查 + 标记。')}
+  el('err').hidden=true
+  el('stats').hidden=el('result').hidden=el('print').disabled=false
+  el('num').textContent=plan.pages.length
+  el('turns').textContent=plan.pages.filter(p=>p.turn).length
+  el('risk').textContent=plan.cost.rushed
+  el('risk').parentElement.classList.toggle('alert',plan.cost.rushed>0)
+  el('legend').textContent=el('mode').selectedOptions[0].text.split(' · ')[0]+' / 每页 '+capacity+' 格 / 翻页 '+seconds(turn_ms)
+  el('sheets').innerHTML=plan.pages.map((p,i)=>{
+    const final=p.last===systems.length, rest=systems[p.last-1].rest_ms
+    const side=mode==='single'?'':((i%2===0)===(mode==='left')?'左 · ':'右 · ')
+    const status=final?'演奏结束':!p.turn?'直接读右页':p.short_ms?'还差 '+seconds(p.short_ms):rest===turn_ms?'刚好够用':'余量 '+seconds(rest-turn_ms)
+    const staff=systems.slice(p.first-1,p.last).map((x,k)=>'<div class="staff" style="min-height:'+Math.min(72,x.height*31)+'px"><span>'+String(k+p.first).padStart(2,'0')+'</span><i></i><em>'+x.height+'格</em></div>').join('')
+    return '<article class="sheet"><div><div class="line"><strong>'+side+'第 '+(i+1)+' 页</strong><small>'+p.used+' / '+capacity+' 格</small></div><div class="rule"></div>'+staff+'</div><div class="turn '+(!p.turn?'idle':p.short_ms?'late':'')+'">第 '+p.last+' 行后'+(p.turn?'休止 '+seconds(rest):'')+'<br>'+status+'</div></article>'
+  }).join('')
+  const points=plan.pages.filter(p=>p.turn).map(p=>p.last)
+  el('note').textContent=plan.cost.rushed?'有 '+plan.cost.rushed+' 处来不及翻页，合计还差 '+seconds(plan.cost.short_ms)+'。请优先排练橙色标记处。':points.length?'建议在第 '+points.join('、')+' 行结束后翻页，按当前用时都来得及。':'这份谱无需中途翻页。'
+}
+el('print').onclick=()=>window.print()
+el('hard').onclick=()=>reset(true)
+el('reset').onclick=()=>reset()
+document.querySelector('.form').oninput=render
+reset()
+</script></html>
