@@ -1,0 +1,35 @@
+name: RestTurn checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: moonbit-community/setup-moonbit@04293a8a813bfd4b6c2fce22701b52ae1050d100
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Check source, compile and run unit tests
+        run: |
+          moon version --all
+          moon fmt --check
+          moon check --deny-warn
+          moon build --deny-warn
+          moon test --target wasm-gc --deny-warn
+          moon test --target wasm --deny-warn
+          moon test --target js --deny-warn
+      - name: Build standalone demo and compare against exhaustive search
+        run: |
+          node build-demo.mjs
+          node verify.mjs
+          test -s RestTurn.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RestTurn-offline
+          path: RestTurn.html
+          retention-days: 14
