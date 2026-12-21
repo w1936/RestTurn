@@ -12,6 +12,8 @@ pub fn plan(Score) -> Result[Plan, String]
 
 pub fn solve(String) -> String
 
+pub fn tempo_limit(Score, Array[Int32], Int32) -> Result[TempoLimit, String]
+
 // Errors
 
 // Types and methods
@@ -51,6 +53,12 @@ pub(all) struct System {
   height : Int32
   rest_ms : Int32
   rule : Int32
+}
+
+#derive(Eq, @json.ToJson)
+pub(all) struct TempoLimit {
+  max_bpm : Int32?
+  limiting_ends : Array[Int32]
 }
 
 // Type aliases
