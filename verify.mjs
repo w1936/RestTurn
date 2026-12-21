@@ -2,10 +2,23 @@
 // compare its best objective to the compiled MoonBit implementation.
 import { readFileSync } from 'node:fs'
 import assert from 'node:assert/strict'
+import {spawnSync} from 'node:child_process'
 import { solve } from './_build/js/release/build/web/web.js'
 const run = score => JSON.parse(solve(JSON.stringify(score)))
 const example = JSON.parse(readFileSync('example.json', 'utf8'))
 assert.deepEqual(run(example).pages.map(p => p.last), [3, 6, 10])
+const printed = JSON.parse(readFileSync('printed.json', 'utf8'))
+const fixed = run(printed)
+assert.deepEqual(fixed.tempo, {max_bpm:6, limiting_ends:[4]})
+assert.equal(fixed.cost.short_ms, 2300)
+assert.deepEqual(run({...example,reference_bpm:90}).tempo, {max_bpm:102,limiting_ends:[6]})
+for (const extra of [{ends:null}, {ends:[4,8]}, {reference_bpm:0}, {reference_bpm:'90'}]) {
+  assert.ok(run({...example,...extra}).error)
+}
+const pipe = input => spawnSync(process.execPath,['cli.mjs','-'],{input, encoding:'utf8'})
+assert.deepEqual(JSON.parse(pipe(JSON.stringify(printed)).stdout), fixed)
+assert.equal(pipe('bad input').status, 2)
+assert.equal(pipe('bad input').stdout, '')
 const costKey = c => [c.rushed, c.short_ms, c.pages, c.whitespace]
 function precedes(x, y) {
   for (let i = 0; i < x.length; i++) if (x[i] !== y[i]) return x[i] < y[i]

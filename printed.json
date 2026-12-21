@@ -1,0 +1,19 @@
+{
+  "mode": "single",
+  "capacity": 4,
+  "turn_ms": 1500,
+  "ends": [4, 8, 10],
+  "reference_bpm": 90,
+  "systems": [
+    {"height":1,"rest_ms":0,"rule":0},
+    {"height":1,"rest_ms":500,"rule":0},
+    {"height":1,"rest_ms":2200,"rule":0},
+    {"height":1,"rest_ms":100,"rule":0},
+    {"height":1,"rest_ms":400,"rule":0},
+    {"height":1,"rest_ms":1700,"rule":0},
+    {"height":1,"rest_ms":300,"rule":0},
+    {"height":1,"rest_ms":600,"rule":0},
+    {"height":1,"rest_ms":0,"rule":0},
+    {"height":1,"rest_ms":0,"rule":0}
+  ]
+}
